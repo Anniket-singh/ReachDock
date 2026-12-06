@@ -3,6 +3,7 @@ package com.ReachDock.backend.sender.controller;
 
 import com.ReachDock.backend.sender.dto.CreateSenderRequest;
 import com.ReachDock.backend.sender.dto.SenderResponse;
+import com.ReachDock.backend.sender.dto.SenderVerificationResponse;
 import com.ReachDock.backend.sender.service.SenderService;
 import com.ReachDock.backend.user.entity.User;
 import com.ReachDock.backend.user.service.UserService;
@@ -97,5 +98,20 @@ public class SenderController {
         }
 
         return user.getId();
+    }
+
+
+    @PostMapping("/{senderId}/verify")
+    public ResponseEntity<SenderVerificationResponse> verifySender(
+            @AuthenticationPrincipal OidcUser oidcUser,
+            @PathVariable UUID senderId
+    ) {
+
+        UUID userId = getAuthenticatedUserId(oidcUser);
+
+        SenderVerificationResponse response =
+                senderService.verifySender(userId, senderId);
+
+        return ResponseEntity.ok(response);
     }
 }
