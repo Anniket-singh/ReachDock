@@ -19,6 +19,9 @@ public class Email {
     @Column(name = "sender_id", nullable = false)
     private UUID senderId;
 
+    @Column(name = "campaign_id")
+    private UUID campaignId;
+
     @Column(nullable = false, length = 320)
     private String recipient;
 
@@ -62,6 +65,24 @@ public class Email {
     ) {
         this.userId = userId;
         this.senderId = senderId;
+        this.recipient = recipient;
+        this.subject = subject;
+        this.body = body;
+        this.status = EmailStatus.DRAFT;
+        this.attempts = 0;
+    }
+
+    public Email(
+            UUID userId,
+            UUID senderId,
+            UUID campaignId,
+            String recipient,
+            String subject,
+            String body
+    ) {
+        this.userId = userId;
+        this.senderId = senderId;
+        this.campaignId = campaignId;
         this.recipient = recipient;
         this.subject = subject;
         this.body = body;
@@ -137,6 +158,8 @@ public class Email {
     public UUID getSenderId() {
         return senderId;
     }
+
+    public UUID getCampaignId() { return campaignId; }
 
     public String getRecipient() {
         return recipient;

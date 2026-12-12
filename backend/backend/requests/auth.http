@@ -1,0 +1,29 @@
+@baseUrl = http://localhost:8080
+
+### Get CSRF Token
+# @no-log
+GET {{baseUrl}}/api/auth/csrf
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+
+> {%
+    client.global.set("csrfToken", response.body.token);
+    client.global.set("csrfHeaderName", response.body.headerName);
+
+    client.log("CSRF token fetched successfully");
+    client.log("CSRF header: " + response.body.headerName);
+%}
+
+
+### Get Authenticated User
+# @no-log
+GET {{baseUrl}}/api/auth/success
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+
+> {%
+    client.global.set("userId", response.body.id);
+    client.global.set("userEmail", response.body.email);
+
+    client.log("Authenticated user ID: " + response.body.id);
+%}

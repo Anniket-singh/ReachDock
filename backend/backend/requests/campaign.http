@@ -1,0 +1,147 @@
+@baseUrl = http://localhost:8080
+
+### Get All Campaigns
+# @no-log
+GET {{baseUrl}}/api/campaigns
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+
+### Create Draft Campaign
+# @no-log
+POST {{baseUrl}}/api/campaigns
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="request"
+Content-Type: application/json
+
+{
+  "senderId": "{{senderId}}",
+  "name": "December Product Launch",
+  "subject": "Introducing our new product",
+  "body": "Hello! We are excited to announce our new product."
+}
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="recipients.csv"
+Content-Type: text/csv
+
+< ./recipients.csv
+--WebAppBoundary--
+
+> {%
+    client.log("Response status: " + response.status);
+    client.log(JSON.stringify(response.body));
+
+    if (response.status === 201) {
+        client.global.set("draftCampaignId", response.body.id);
+        client.log("Campaign created: " + response.body.id);
+    }
+%}
+
+### Get Campaign By ID
+# @no-log
+GET {{baseUrl}}/api/campaigns/{{draftCampaignId}}
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+
+### Get All Emails
+# @no-log
+GET {{baseUrl}}/api/emails
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+
+### Create Scheduled Campaign
+# @no-log
+POST {{baseUrl}}/api/campaigns
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="request"
+Content-Type: application/json
+
+{
+  "senderId": "{{senderId}}",
+  "name": "Scheduled Announcement",
+  "subject": "Upcoming announcement",
+  "body": "We have something exciting coming!",
+  "scheduledAt": "2026-12-13T10:30:00+05:30"
+}
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="recipients.csv"
+Content-Type: text/csv
+
+< ./recipients.csv
+--WebAppBoundary--
+
+> {%
+    if (response.status === 201) {
+        client.global.set(
+            "scheduledCampaignId",
+            response.body.id
+        );
+
+        client.log("Scheduled campaign created!");
+        client.log("Campaign ID: " + response.body.id);
+    }
+%}
+
+### Cancel Scheduled Campaign
+# @no-log
+POST {{baseUrl}}/api/campaigns/{{scheduledCampaignId}}/cancel
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Verify Cancelled Campaign Emails
+# @no-log
+GET {{baseUrl}}/api/emails
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+
+
+### Create Campaign For Deletion
+# @no-log
+POST {{baseUrl}}/api/campaigns
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="request"
+Content-Type: application/json
+
+{
+  "senderId": "{{senderId}}",
+  "name": "Temporary Campaign",
+  "subject": "Temporary subject",
+  "body": "This campaign will be deleted."
+}
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="recipients.csv"
+Content-Type: text/csv
+
+< ./recipients.csv
+--WebAppBoundary--
+
+> {%
+    if (response.status === 201) {
+        client.global.set(
+            "deleteCampaignId",
+            response.body.id
+        );
+    }
+%}
+
+### Delete Draft Campaign
+# @no-log
+DELETE {{baseUrl}}/api/campaigns/{{deleteCampaignId}}
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+X-CSRF-TOKEN: {{csrfToken}}

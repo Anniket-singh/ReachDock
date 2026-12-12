@@ -10,6 +10,7 @@ import java.util.UUID;
 public record EmailResponse(
         UUID id,
         UUID senderId,
+        UUID campaignId,
         String recipient,
         String subject,
         String body,
@@ -25,6 +26,7 @@ public record EmailResponse(
         return new EmailResponse(
                 email.getId(),
                 email.getSenderId(),
+                email.getCampaignId(),
                 email.getRecipient(),
                 email.getSubject(),
                 email.getBody(),

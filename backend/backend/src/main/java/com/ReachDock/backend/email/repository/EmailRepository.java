@@ -13,4 +13,9 @@ public interface EmailRepository extends JpaRepository<Email, UUID> {
     List<Email> findAllByUserIdOrderByCreatedAtDesc(UUID userId);
 
     Optional<Email> findByIdAndUserId(UUID id, UUID userId);
+
+    List<Email> findAllByCampaignIdAndUserId(
+            UUID campaignId,
+            UUID userId
+    );
 }

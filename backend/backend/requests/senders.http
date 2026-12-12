@@ -1,0 +1,39 @@
+### Get All Senders
+# @no-log
+GET http://localhost:8080/api/senders
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+
+> {%
+    const senders = response.body;
+
+    const activeSender = senders.find(
+        sender => sender.status === "ACTIVE"
+    );
+
+    if (activeSender) {
+        client.global.set("senderId", activeSender.id);
+        client.global.set("senderEmail", activeSender.email);
+
+        client.log("Active sender selected: " + activeSender.email);
+        client.log("Sender ID: " + activeSender.id);
+    } else {
+        client.log("No ACTIVE sender found!");
+    }
+%}
+
+
+### Get Sender By ID
+# @no-log
+GET http://localhost:8080/api/senders/{{senderId}}
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+
+### Verify Sender
+# @no-log
+POST http://localhost:8080/api/senders/{{senderId}}/verify
+Accept: application/json
+Cookie: JSESSIONID={{JSESSIONID}}
+X-CSRF-TOKEN: {{csrfToken}}
+
+
