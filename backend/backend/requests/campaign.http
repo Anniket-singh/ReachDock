@@ -67,16 +67,16 @@ Content-Type: application/json
 
 {
   "senderId": "{{senderId}}",
-  "name": "Scheduled Announcement",
-  "subject": "Upcoming announcement",
-  "body": "We have something exciting coming!",
-  "scheduledAt": "2026-12-13T10:30:00+05:30"
+  "name": "SMTP Test Campaign",
+  "subject": "Testing ReachDock SMTP",
+  "body": "Hello! This email was sent through ReachDock SMTP.",
+  "scheduledAt": "2026-12-13T17:35:00+05:30"
 }
 --WebAppBoundary
-Content-Disposition: form-data; name="file"; filename="recipients.csv"
+Content-Disposition: form-data; name="file"; filename="newEmails.csv"
 Content-Type: text/csv
 
-< ./recipients.csv
+< ./newEmails.csv
 --WebAppBoundary--
 
 > {%
