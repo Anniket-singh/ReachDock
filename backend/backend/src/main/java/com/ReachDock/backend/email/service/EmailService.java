@@ -6,6 +6,7 @@ import com.ReachDock.backend.email.dto.ScheduleEmailRequest;
 import com.ReachDock.backend.email.dto.UpdateEmailRequest;
 import com.ReachDock.backend.email.entity.Email;
 import com.ReachDock.backend.email.entity.EmailStatus;
+import com.ReachDock.backend.email.outbox.service.OutboxEventService;
 import com.ReachDock.backend.email.repository.EmailRepository;
 
 import com.ReachDock.backend.sender.entity.Sender;
@@ -26,13 +27,16 @@ public class EmailService {
 
     private final EmailRepository emailRepository;
     private final SenderRepository senderRepository;
+    private final OutboxEventService outboxEventService;
 
     public EmailService(
             EmailRepository emailRepository,
-            SenderRepository senderRepository
+            SenderRepository senderRepository,
+            OutboxEventService outboxEventService
     ) {
         this.emailRepository = emailRepository;
         this.senderRepository = senderRepository;
+        this.outboxEventService = outboxEventService;
     }
 
     // CREATE DRAFT
@@ -123,7 +127,11 @@ public class EmailService {
             );
         }
 
-        return EmailResponse.from(emailRepository.save(email));
+        Email savedEmail = emailRepository.save(email);
+
+        outboxEventService.recordScheduledEmail(savedEmail);
+
+        return EmailResponse.from(savedEmail);
     }
 
     // CANCEL SCHEDULED EMAIL

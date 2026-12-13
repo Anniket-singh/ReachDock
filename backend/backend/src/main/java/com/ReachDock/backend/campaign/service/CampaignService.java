@@ -9,6 +9,7 @@ import com.ReachDock.backend.campaign.repository.CampaignRepository;
 
 import com.ReachDock.backend.email.entity.Email;
 import com.ReachDock.backend.email.entity.EmailStatus;
+import com.ReachDock.backend.email.outbox.service.OutboxEventService;
 import com.ReachDock.backend.email.repository.EmailRepository;
 
 import com.ReachDock.backend.sender.entity.Sender;
@@ -31,17 +32,20 @@ public class CampaignService {
     private final EmailRepository emailRepository;
     private final SenderRepository senderRepository;
     private final CsvRecipientService csvRecipientService;
+    private final OutboxEventService outboxEventService;
 
     public CampaignService(
             CampaignRepository campaignRepository,
             EmailRepository emailRepository,
             SenderRepository senderRepository,
-            CsvRecipientService csvRecipientService
+            CsvRecipientService csvRecipientService,
+            OutboxEventService outboxEventService
     ) {
         this.campaignRepository = campaignRepository;
         this.emailRepository = emailRepository;
         this.senderRepository = senderRepository;
         this.csvRecipientService = csvRecipientService;
+        this.outboxEventService = outboxEventService;
     }
 
     // CREATE CAMPAIGN + GENERATE EMAILS
@@ -95,7 +99,13 @@ public class CampaignService {
                 })
                 .toList();
 
-        emailRepository.saveAll(emails);
+        List<Email> savedEmails = emailRepository.saveAll(emails);
+
+        if (scheduledAt != null) {
+            savedEmails.forEach(
+                    outboxEventService::recordScheduledEmail
+            );
+        }
 
         return CampaignResponse.from(savedCampaign);
     }

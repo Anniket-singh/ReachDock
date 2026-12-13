@@ -34,8 +34,9 @@ public class EmailDispatcher {
 //    @Value("${app.email.dispatcher.batch-size:50}")
 //    private int batchSize;
 
-    @Scheduled(fixedDelayString =
-            "${app.email.dispatcher.fixed-delay:5000}")
+// Temporarily disabled: Redis pipeline is replacing this dispatcher.
+// @Scheduled(fixedDelayString =
+//         "${app.email.dispatcher.fixed-delay:5000}")
     public void dispatch() {
 
         List<Email> dueEmails =

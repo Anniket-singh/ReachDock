@@ -67,10 +67,10 @@ Content-Type: application/json
 
 {
   "senderId": "{{senderId}}",
-  "name": "SMTP Test Campaign",
-  "subject": "Testing ReachDock SMTP",
-  "body": "Hello! This email was sent through ReachDock SMTP.",
-  "scheduledAt": "2026-12-13T17:35:00+05:30"
+  "name": "SMTP Test Campaign for redis",
+  "subject": "Testing ReachDock SMTP redis wala",
+  "body": "Hello! This email was sent through ReachDock SMTP.yohoooohooo",
+  "scheduledAt": "2026-12-14T02:36:00+05:30"
 }
 --WebAppBoundary
 Content-Disposition: form-data; name="file"; filename="newEmails.csv"
