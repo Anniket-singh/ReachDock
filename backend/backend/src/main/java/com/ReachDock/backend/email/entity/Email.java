@@ -53,6 +53,15 @@ public class Email {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "next_attempt_at")
+    private Instant nextAttemptAt;
+
+    @Column(name = "last_error", columnDefinition = "TEXT")
+    private String lastError;
+
+    @Column(name = "failed_at")
+    private Instant failedAt;
+
     protected Email() {
     }
 
@@ -199,5 +208,17 @@ public class Email {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Instant getNextAttemptAt() {
+        return nextAttemptAt;
+    }
+
+    public String getLastError() {
+        return lastError;
+    }
+
+    public Instant getFailedAt() {
+        return failedAt;
     }
 }
