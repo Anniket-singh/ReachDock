@@ -1,3 +1,9 @@
+import { useQuery } from '@tanstack/react-query'
+
+import { getCurrentUser } from '../features/auth/services/authService'
+import LoginPage from '../features/auth/pages/LoginPage'
+import ComposePage from '../features/compose/pages/ComposePage'
+
 import {
   BrowserRouter,
   NavLink,
@@ -311,6 +317,30 @@ function Placeholder({ title }) {
 }
 
 function AppContent() {
+  const { isLoading, isError, error } = useQuery({
+    queryKey: ['auth', 'currentUser'],
+    queryFn: getCurrentUser,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  if (isLoading) {
+    return (
+      <div className="loading-screen">
+        <div className="loading-spinner" />
+        <p>Loading ReachDock...</p>
+      </div>
+    )
+  }
+
+  if (isError) {
+    const message = error.response
+      ? 'Please sign in to access your workspace.'
+      : 'Unable to connect to the backend. Check that Spring Boot is running.'
+
+    return <LoginPage message={message} />
+  }
+
   return (
     <div className="app-layout">
       <Sidebar />
@@ -321,13 +351,38 @@ function AppContent() {
         <div className="page-content">
           <Routes>
             <Route path="/" element={<Dashboard />} />
-            <Route path="/compose" element={<Placeholder title="Compose email" />} />
-            <Route path="/scheduled" element={<Placeholder title="Scheduled emails" />} />
-            <Route path="/sent" element={<Placeholder title="Sent emails" />} />
-            <Route path="/failed" element={<Placeholder title="Failed emails" />} />
-            <Route path="/campaigns" element={<Placeholder title="Campaigns" />} />
-            <Route path="/senders" element={<Placeholder title="Senders" />} />
-            <Route path="/settings" element={<Placeholder title="Settings" />} />
+
+            <Route path="/compose" element={<ComposePage />} />
+
+            <Route
+              path="/scheduled"
+              element={<Placeholder title="Scheduled emails" />}
+            />
+
+            <Route
+              path="/sent"
+              element={<Placeholder title="Sent emails" />}
+            />
+
+            <Route
+              path="/failed"
+              element={<Placeholder title="Failed emails" />}
+            />
+
+            <Route
+              path="/campaigns"
+              element={<Placeholder title="Campaigns" />}
+            />
+
+            <Route
+              path="/senders"
+              element={<Placeholder title="Senders" />}
+            />
+
+            <Route
+              path="/settings"
+              element={<Placeholder title="Settings" />}
+            />
           </Routes>
         </div>
       </main>

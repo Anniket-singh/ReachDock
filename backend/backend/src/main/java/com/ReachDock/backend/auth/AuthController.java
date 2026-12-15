@@ -5,17 +5,10 @@ import com.ReachDock.backend.user.service.UserService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
-import org.springframework.security.web.csrf.CsrfToken;
-
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
-import java.util.UUID;
 
 @RestController
 public class AuthController {
@@ -30,15 +23,18 @@ public class AuthController {
     public ResponseEntity<AuthResponse> loginSuccess(
             @AuthenticationPrincipal OidcUser oidcUser
     ) {
-
         if (oidcUser == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .<AuthResponse>build();
         }
 
         User user = userService.findByGoogleSub(oidcUser.getSubject());
 
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .<AuthResponse>build();
         }
 
         return ResponseEntity.ok(
@@ -50,18 +46,4 @@ public class AuthController {
                 )
         );
     }
-
-    @GetMapping("/api/auth/csrf")
-    public Map<String, String> csrf(
-            @RequestAttribute("_csrf") CsrfToken csrfToken
-    ) {
-        return Map.of("token", csrfToken.getToken());
-    }
-
-    public record AuthResponse(
-            UUID id,
-            String email,
-            String fullName,
-            String profilePictureUrl
-    ) {}
 }
