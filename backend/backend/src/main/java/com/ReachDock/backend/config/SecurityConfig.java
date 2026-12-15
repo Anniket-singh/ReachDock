@@ -1,33 +1,59 @@
-
 package com.ReachDock.backend.config;
 
 import com.ReachDock.backend.auth.service.CustomOidcUserService;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.http.HttpMethod;
+
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 public class SecurityConfig {
 
     private final CustomOidcUserService customOidcUserService;
 
-    public SecurityConfig(
-            CustomOidcUserService customOidcUserService
-    ) {
+    public SecurityConfig(CustomOidcUserService customOidcUserService) {
         this.customOidcUserService = customOidcUserService;
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http
+            HttpSecurity http,
+            @Value("${app.frontend.url:http://localhost:5173}") String frontendUrl
     ) throws Exception {
 
         http
+                .cors(Customizer.withDefaults())
+
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(new HttpSessionCsrfTokenRepository())
+                        .csrfTokenRequestHandler(
+                                new CsrfTokenRequestAttributeHandler()
+                        )
+                )
+
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/error").permitAll()
+                        .requestMatchers(
+                                "/",
+                                "/error",
+                                "/oauth2/**",
+                                "/login/**",
+                                "/api/auth/success",
+                                "/api/auth/csrf"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
 
@@ -35,9 +61,33 @@ public class SecurityConfig {
                         .userInfoEndpoint(userInfo -> userInfo
                                 .oidcUserService(customOidcUserService)
                         )
-                        .defaultSuccessUrl("/api/auth/success", true)
+                        .defaultSuccessUrl(frontendUrl, true)
                 );
 
         return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.frontend.url:http://localhost:5173}") String frontendUrl
+    ) {
+
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(List.of(frontendUrl));
+        configuration.setAllowedMethods(
+                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        );
+        configuration.setAllowedHeaders(
+                List.of("Content-Type", "X-CSRF-TOKEN")
+        );
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
     }
 }
