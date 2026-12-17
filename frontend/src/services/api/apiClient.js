@@ -18,7 +18,23 @@ export function setCsrfToken(token) {
 api.interceptors.request.use((config) => {
   const method = config.method?.toLowerCase()
 
-  if (['post', 'put', 'patch', 'delete'].includes(method) && csrfToken) {
+  // Handle multipart CSV uploads
+  if (config.data instanceof FormData) {
+    // Remove the global JSON Content-Type.
+    // The browser will automatically add multipart boundary.
+    if (typeof config.headers.delete === 'function') {
+      config.headers.delete('Content-Type')
+    } else {
+      delete config.headers['Content-Type']
+      delete config.headers['content-type']
+    }
+  }
+
+  // CSRF protection
+  if (
+    ['post', 'put', 'patch', 'delete'].includes(method) &&
+    csrfToken
+  ) {
     config.headers['X-CSRF-TOKEN'] = csrfToken
   }
 
